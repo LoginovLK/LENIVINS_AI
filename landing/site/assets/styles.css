@@ -210,26 +210,6 @@ input {
   margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
 }
 
-.section-kicker {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin-bottom: 0.5rem;
-  color: var(--ink-3);
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.section-num {
-  color: var(--accent-strong);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-}
-
 h1 {
   margin-bottom: 1.25rem;
   font-family: var(--font-display);
@@ -260,22 +240,11 @@ h2 {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  gap: 1.75rem clamp(2rem, 5vw, 5rem);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.kicker {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin-bottom: 0.9rem;
-  color: var(--ink-3);
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.hero-main {
+  max-width: 58rem;
 }
 
 .verdict {
@@ -285,37 +254,6 @@ h2 {
   font-weight: 500;
   line-height: 1.38;
   letter-spacing: -0.005em;
-}
-
-.memo-meta {
-  min-width: 0;
-}
-
-.memo-meta > div {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: 0.75rem;
-  padding-block: 0.55rem;
-  border-top: 1px solid var(--line-strong);
-}
-
-.memo-meta > div:last-child {
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.memo-meta dt {
-  color: var(--ink-3);
-  font-family: var(--font-display);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding-top: 0.15rem;
-}
-
-.memo-meta dd {
-  font-size: 0.9rem;
-  line-height: 1.4;
 }
 
 .period-row {
@@ -627,75 +565,12 @@ h2 {
 
 .funnel-grid {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .funnel-figure {
   min-width: 0;
-}
-
-.funnel-summary {
-  min-width: 0;
-}
-
-.funnel-row {
-  padding-block: 0.7rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.funnel-row:first-child {
-  border-top: 1px solid var(--line);
-}
-
-.funnel-row dt {
-  color: var(--ink-2);
-  font-size: 0.86rem;
-  line-height: 1.35;
-}
-
-.funnel-row dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.45rem;
-  margin-top: 0.2rem;
-}
-
-.funnel-num {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 650;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.funnel-unit {
-  color: var(--ink-3);
-  font-size: 0.8rem;
-}
-
-.funnel-conv {
-  flex-basis: 100%;
-  color: var(--accent-strong);
-  font-size: 0.78rem;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.funnel-conv:empty {
-  display: none;
-}
-
-.funnel-conclusion {
-  margin-top: 1.15rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
-  font-weight: 550;
-  line-height: 1.4;
+  max-width: 44rem;
 }
 
 /* Capacity and staffing */
@@ -957,32 +832,6 @@ h2 {
   font-size: 0.86rem;
 }
 
-.speed-facts {
-  border-bottom: 1px solid var(--line);
-}
-
-.speed-facts > div {
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: baseline;
-  padding-block: 0.65rem;
-  border-top: 1px solid var(--line);
-}
-
-.speed-facts dt {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.speed-facts dd {
-  color: var(--ink-2);
-  font-size: 0.86rem;
-  line-height: 1.4;
-}
-
 .speed-chart-figure {
   min-width: 0;
 }
@@ -1123,20 +972,6 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-.rec-summary {
-  margin-top: clamp(1.75rem, 3vw, 2.5rem);
-}
-
-.rec-summary p {
-  max-width: 84ch;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--ink);
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 0.96rem + 0.25vw, 1.12rem);
-  font-weight: 450;
-  line-height: 1.55;
-}
-
 /* Footer */
 
 .footer {
@@ -1172,10 +1007,6 @@ h2 {
 
   .section-head {
     gap: 0.75rem;
-  }
-
-  .memo-meta {
-    max-width: 34rem;
   }
 
   .footer-grid {
@@ -1260,10 +1091,6 @@ h2 {
 }
 
 @media (max-width: 480px) {
-  .memo-meta > div {
-    grid-template-columns: 6.2rem minmax(0, 1fr);
-  }
-
   .fact {
     grid-template-columns: 4.25rem minmax(0, 1fr);
   }
@@ -1417,61 +1244,39 @@ h2 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .section--summary .kicker,
-  .section--summary h1,
-  .section--summary .verdict,
-  .section--summary .memo-meta > div,
-  .section--summary .period-row,
-  .section--summary .kpi-grid > .kpi {
+  .section--summary.hero-animated h1,
+  .section--summary.hero-animated .verdict,
+  .section--summary.hero-animated .period-row,
+  .section--summary.hero-animated .kpi-grid > .kpi {
     animation: hero-rise 420ms cubic-bezier(0.25, 1, 0.5, 1) both;
   }
 
-  .section--summary .kicker {
+  .section--summary.hero-animated h1 {
     animation-delay: 0ms;
   }
 
-  .section--summary h1 {
-    animation-delay: 60ms;
+  .section--summary.hero-animated .verdict {
+    animation-delay: 70ms;
   }
 
-  .section--summary .verdict {
-    animation-delay: 120ms;
+  .section--summary.hero-animated .period-row {
+    animation-delay: 140ms;
   }
 
-  .section--summary .memo-meta > div:nth-child(1) {
-    animation-delay: 170ms;
+  .section--summary.hero-animated .kpi-grid > .kpi:nth-child(1) {
+    animation-delay: 180ms;
   }
 
-  .section--summary .memo-meta > div:nth-child(2) {
-    animation-delay: 210ms;
+  .section--summary.hero-animated .kpi-grid > .kpi:nth-child(2) {
+    animation-delay: 215ms;
   }
 
-  .section--summary .memo-meta > div:nth-child(3) {
+  .section--summary.hero-animated .kpi-grid > .kpi:nth-child(3) {
     animation-delay: 250ms;
   }
 
-  .section--summary .memo-meta > div:nth-child(4) {
-    animation-delay: 290ms;
-  }
-
-  .section--summary .period-row {
-    animation-delay: 320ms;
-  }
-
-  .section--summary .kpi-grid > .kpi:nth-child(1) {
-    animation-delay: 350ms;
-  }
-
-  .section--summary .kpi-grid > .kpi:nth-child(2) {
-    animation-delay: 385ms;
-  }
-
-  .section--summary .kpi-grid > .kpi:nth-child(3) {
-    animation-delay: 420ms;
-  }
-
-  .section--summary .kpi-grid > .kpi:nth-child(4) {
-    animation-delay: 455ms;
+  .section--summary.hero-animated .kpi-grid > .kpi:nth-child(4) {
+    animation-delay: 285ms;
   }
 }
 

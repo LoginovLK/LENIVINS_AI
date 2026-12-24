@@ -9,8 +9,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261224f">
-  <script type="module" src="assets/app.js?v=20261224f"></script>
+  <link rel="stylesheet" href="assets/styles.css?v=20261224i">
+  <script type="module" src="assets/app.js?v=20261224i"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -44,20 +44,13 @@
       <p class="noscript wrap">Для переключателей и графиков нужен JavaScript. Ключевые значения приведены в тексте блоков.</p>
     </noscript>
 
-    <section id="summary" class="section section--summary" aria-labelledby="summary-title">
+    <section id="summary" class="section section--summary hero-animated" aria-labelledby="summary-title">
       <div class="wrap">
         <div class="hero-grid">
           <div class="hero-main">
-            <p class="kicker"><span class="section-num">01</span> Решение</p>
             <h1 id="summary-title">Свой отдел продаж вместо аутсорса</h1>
             <p class="verdict">Переходить стоит. Своей команде из 12 менеджеров хватит семи человек в смене, чтобы закрывать обычный поток. В дни запуска к ним подключаются ещё пятеро из подрядчика, а на пиковый день с 690 контактами понадобится временный резерв — около шести человек.</p>
           </div>
-          <dl class="memo-meta">
-            <div><dt>Объект</dt><dd>отдел продаж NovaSkill, онлайн-программы</dd></div>
-            <div><dt>Период</dt><dd>июнь–август 2026</dd></div>
-            <div><dt>Данные</dt><dd>условные CRM, телефония и платформа курса</dd></div>
-            <div><dt>Фокус</dt><dd>скорость касания, воронка, штат</dd></div>
-          </dl>
         </div>
 
         <div class="period-row">
@@ -100,16 +93,15 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="section-kicker"><span class="section-num">02</span> Поток</p>
             <h2 id="flow-title">Динамика потока</h2>
           </div>
-          <p class="section-lead">Тёплый поток вырос с 92 до 176 контактов в день, горячие заявки с 9 до 18. В дни запуска в среднем 420 контактов в день против 176 в августе, максимум 690.</p>
+          <p class="section-lead">Тёплый поток вырос с 92 до 176 контактов в день, горячие заявки — с 9 до 18.</p>
         </div>
 
         <div class="flow-grid">
           <figure class="flow-figure">
             <div id="flow-chart" class="chart-host"></div>
-            <figcaption class="figure-caption">Новые тёплые контакты и горячие заявки в день. Активный месяц выделен цветом.</figcaption>
+            <figcaption class="figure-caption">Активный месяц выделен цветом.</figcaption>
           </figure>
 
           <div class="flow-facts">
@@ -131,7 +123,6 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="section-kicker"><span class="section-num">03</span> Воронка</p>
             <h2 id="funnel-title">Воронка продаж</h2>
           </div>
           <p class="section-lead">Из 100 тёплых контактов до полной оплаты доходят 7, из 100 горячих заявок 43. Разница в 6,1 раза определяет приоритет работы с горячими заявками.</p>
@@ -147,27 +138,9 @@
         <div class="funnel-grid">
           <figure class="funnel-figure">
             <div id="funnel-chart" class="chart-host"></div>
-            <figcaption class="figure-caption">Этапы воронки из 100 <span data-funnel-kind>тёплых контактов</span> и конверсия от предыдущего этапа.</figcaption>
+            <figcaption class="figure-caption">Из 100 <span data-funnel-kind>тёплых контактов</span>; конверсия — от предыдущего этапа.</figcaption>
           </figure>
 
-          <div class="funnel-summary" aria-live="polite">
-            <h3 class="subhead">Значения на 100 обращений</h3>
-            <dl class="funnel-list">
-              <div class="funnel-row">
-                <dt>Начали диалог</dt>
-                <dd><span class="funnel-num" data-funnel-value="dialog">64</span> <span class="funnel-unit">из 100</span><span class="funnel-conv" data-funnel-conv="dialog"></span></dd>
-              </div>
-              <div class="funnel-row">
-                <dt>Оформили заказ или внесли деньги</dt>
-                <dd><span class="funnel-num" data-funnel-value="order">18</span> <span class="funnel-unit">из 100</span><span class="funnel-conv" data-funnel-conv="order">28% от предыдущего этапа</span></dd>
-              </div>
-              <div class="funnel-row">
-                <dt>Полностью оплатили за 14 дней</dt>
-                <dd><span class="funnel-num" data-funnel-value="paid">7</span> <span class="funnel-unit">из 100</span><span class="funnel-conv" data-funnel-conv="paid">39% от предыдущего этапа</span></dd>
-              </div>
-            </dl>
-            <p class="funnel-conclusion">Горячая заявка доходит до полной оплаты в 6,1 раза чаще тёплого контакта: 43 против 7 из 100.</p>
-          </div>
         </div>
       </div>
     </section>
@@ -176,10 +149,9 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="section-kicker"><span class="section-num">04</span> Штат</p>
             <h2 id="capacity-title">Загрузка и расчёт штата</h2>
           </div>
-          <p class="section-lead">Поток требует 48 ч полезной работы в день, один менеджер даёт 7 ч за смену. Шесть человек в смене не закрывают спрос, семь работают с загрузкой 98%.</p>
+          <p class="section-lead">Поток требует 48 ч полезной работы в день, один менеджер даёт 7 ч за смену.</p>
         </div>
 
         <div class="capacity-grid">
@@ -294,10 +266,9 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="section-kicker"><span class="section-num">05</span> Скорость</p>
             <h2 id="speed-title">Скорость обработки</h2>
           </div>
-          <p class="section-lead">Медиана первого касания 8 ч 40 мин. Только 6% сообщений получают ответ за 15 минут, 65% сначала обрабатывает автоматика.</p>
+          <p class="section-lead">Только 6% сообщений получают ответ за 15 минут, а 65% сначала обрабатывает автоматика.</p>
         </div>
 
         <div class="speed-grid">
@@ -306,20 +277,15 @@
               <span class="speed-value">8 ч 40 мин</span>
               <span class="speed-label">медиана первого касания</span>
             </p>
-            <dl class="speed-facts">
-              <div><dt>6%</dt><dd>получают ответ за 15 минут</dd></div>
-              <div><dt>34%</dt><dd>получают ответ за 3 рабочих часа</dd></div>
-              <div><dt>65%</dt><dd>сообщений сначала обрабатывает автоматика, человек подключается позже или не подключается</dd></div>
-            </dl>
           </div>
 
           <figure class="speed-chart-figure">
             <div id="speed-chart" class="chart-host"></div>
-            <figcaption class="figure-caption">Распределение сообщений по времени первого ответа. 34% за 3 рабочих часа включают 6% за 15 минут.</figcaption>
+            <figcaption class="figure-caption">Распределение сообщений по времени первого ответа.</figcaption>
           </figure>
         </div>
 
-        <p class="speed-note">64% контактов приходят с 18:30 до 22:30, отдел работает 7 дней в неделю. Смены собственного отдела строятся вокруг этого вечернего окна, чтобы первое касание приходилось на часы пика.</p>
+        <p class="speed-note">Смены собственного отдела строятся вокруг вечернего окна 18:30–22:30, когда приходит 64% контактов.</p>
       </div>
     </section>
 
@@ -327,7 +293,6 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="section-kicker"><span class="section-num">06</span> Рекомендация</p>
             <h2 id="rec-title">Рекомендация</h2>
           </div>
           <p class="section-lead">Перейти на свой отдел из 12 менеджеров, в дни запуска усиливать его подрядчиком и проверить результат на пилоте 4–6 недель.</p>
@@ -360,10 +325,6 @@
               </aside>
             </div>
 
-            <div class="rec-summary">
-              <h3 class="subhead">Краткий вывод</h3>
-              <p>Переходить на собственный отдел продаж стоит. Своих 12 менеджеров достаточно для обычной недели: семь человек в смене закрывают поток, а в дни запуска к ним добавляются пятеро из подрядчика — всего 17 в смене. Смены нужно строить с захватом вечернего окна 18:30–22:30, куда приходит 64% контактов, под пик 690 контактов держать временный резерв около шести человек, а на пилоте 4–6 недель следить за медианой первого касания (не более 15 минут), долей ответов за 15 минут (не менее 80%) и конверсией в оплату.</p>
-            </div>
           </div>
         </div>
       </div>
@@ -372,7 +333,7 @@
 
   <footer class="footer">
     <div class="wrap footer-grid">
-      <p>Источник данных: условные CRM, телефония и платформа курса NovaSkill, июнь–август 2026. Отдел продаж работает 7 дней в неделю. Финансовая модель не строилась: вывод основан на операционных показателях.</p>
+      <p>Источник данных: условные CRM, телефония и платформа курса NovaSkill, июнь–август 2026. Финансовая модель не строилась: вывод основан на операционных показателях.</p>
     </div>
   </footer>
 </body>

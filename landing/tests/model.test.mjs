@@ -208,12 +208,12 @@ test('статические тексты лендинга согласован�
   assert.equal((html.match(/data-reveal/g) ?? []).length, 5);
   assert.match(html, /data-nav="prev"/);
   assert.match(html, /data-nav="next"/);
-  assert.match(html, /Краткий вывод/);
   assert.match(html, /<title>NovaSkill: свой отдел продаж вместо аутсорса<\/title>/);
   assert.match(html, /Свой отдел продаж вместо аутсорса/);
   assert.match(html, /Переходить стоит\./);
-  assert.match(html, /Объект/);
   assert.doesNotMatch(html, /<dt>Кому<\/dt>|<dt>Подготовлено<\/dt>/);
+  assert.doesNotMatch(html, /memo-meta|section-kicker|funnel-summary|speed-facts|rec-summary/);
+  assert.match(html, /section--summary hero-animated/);
 });
 
 test('данные о потоке, подрядчике и скорости обработки', () => {

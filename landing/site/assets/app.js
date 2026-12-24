@@ -11,8 +11,8 @@ import {
   getKpi,
   getResponse,
   getWorkload,
-} from './model.js?v=20261224f';
-import { renderFlowChart, renderFunnelChart, renderSpeedChart } from './charts.js?v=20261224f';
+} from './model.js?v=20261224i';
+import { renderFlowChart, renderFunnelChart, renderSpeedChart } from './charts.js?v=20261224i';
 
 const state = {
   period: 'august',
@@ -60,6 +60,7 @@ const navPrev = $('[data-nav="prev"]');
 const navNext = $('[data-nav="next"]');
 const navCurrent = $('[data-nav-current]');
 const sections = $$('main section[id]');
+const summarySection = $('#summary');
 let activeSectionIndex = 0;
 
 function renderPeriod(animate = true) {
@@ -194,11 +195,21 @@ function setActiveSection(index) {
   if (navNext) navNext.disabled = clamped === sections.length - 1;
 }
 
+function documentTop(element) {
+  let y = 0;
+  let node = element;
+  while (node) {
+    y += node.offsetTop;
+    node = node.offsetParent;
+  }
+  return y;
+}
+
 function goToSection(index) {
   const target = sections[Math.min(sections.length - 1, Math.max(0, index))];
   if (!target) return;
   const behavior = reducedMotion.matches ? 'auto' : 'smooth';
-  target.scrollIntoView({ behavior, block: 'start' });
+  window.scrollTo({ top: documentTop(target), behavior });
   setActiveSection(index);
   if (window.history && typeof window.history.replaceState === 'function') {
     window.history.replaceState(null, '', `#${target.id}`);
@@ -248,9 +259,77 @@ function initNavigation() {
   requestAnimationFrame(updateActiveSection);
 }
 
+function initWheelPaging() {
+  if (!sections.length || reducedMotion.matches) return;
+  let locked = false;
+  let accumulated = 0;
+  let resetTimer = 0;
+  const threshold = 36;
+  const cooldown = 700;
+
+  window.addEventListener('wheel', (event) => {
+    if (event.ctrlKey) return;
+    const rawDelta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    if (Math.abs(rawDelta) < 1) return;
+    if (locked) {
+      event.preventDefault();
+      return;
+    }
+    const direction = rawDelta > 0 ? 1 : -1;
+    const current = sections[activeSectionIndex];
+    if (!current) return;
+    const rect = current.getBoundingClientRect();
+    const viewport = window.innerHeight;
+    const tall = rect.height > viewport * 0.9;
+    if (tall) {
+      const atBottom = rect.bottom <= viewport + 4;
+      const atTop = rect.top >= -24;
+      if (direction > 0 && !atBottom) return;
+      if (direction < 0 && !atTop) return;
+    }
+    event.preventDefault();
+    accumulated += rawDelta;
+    window.clearTimeout(resetTimer);
+    resetTimer = window.setTimeout(() => {
+      accumulated = 0;
+    }, 180);
+    if (Math.abs(accumulated) < threshold) return;
+    const target = activeSectionIndex + direction;
+    accumulated = 0;
+    if (target < 0 || target >= sections.length) return;
+    locked = true;
+    goToSection(target);
+    window.setTimeout(() => {
+      locked = false;
+    }, cooldown);
+  }, { passive: false });
+}
+
+function initHeroMotion() {
+  if (!summarySection || reducedMotion.matches) return;
+  summarySection.classList.add('hero-animated');
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        if (!entry.target.classList.contains('hero-animated')) {
+          entry.target.classList.add('hero-animated');
+        }
+      } else {
+        entry.target.classList.remove('hero-animated');
+      }
+    });
+  }, { threshold: 0.1 });
+  observer.observe(summarySection);
+}
+
 function animateChartsIn(section) {
   if (reducedMotion.matches) return;
   $$('.chart-svg', section).forEach((svg) => svg.classList.add('chart-svg--animated'));
+}
+
+function resetChartsIn(section) {
+  $$('.chart-svg', section).forEach((svg) => svg.classList.remove('chart-svg--animated'));
 }
 
 function initReveal() {
@@ -261,12 +340,15 @@ function initReveal() {
     return;
   }
   document.documentElement.classList.add('reveal-ready');
-  const observer = new IntersectionObserver((entries, revealObserver) => {
+  const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
-      animateChartsIn(entry.target);
-      revealObserver.unobserve(entry.target);
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        animateChartsIn(entry.target);
+      } else {
+        entry.target.classList.remove('is-visible');
+        resetChartsIn(entry.target);
+      }
     });
   }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
   targets.forEach((target) => observer.observe(target));
@@ -335,6 +417,8 @@ function init() {
   observeResize();
   setRecommendation(false);
   initNavigation();
+  initWheelPaging();
+  initHeroMotion();
   initReveal();
 }
 
