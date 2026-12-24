@@ -12,6 +12,7 @@ from app.handlers import (
     MAX_REPLY_LENGTH,
     NO_EMAIL_TEXT,
     build_confirmation_text,
+    build_help_text,
     create_router,
     fit_reply_text,
     handle_help,
@@ -210,13 +211,20 @@ async def test_raw_message_truncated_to_limit() -> None:
 async def test_start_and_help_reply_with_instructions() -> None:
     start_message = FakeMessage("/start")
     help_message = FakeMessage("/help")
+    url = "https://docs.google.com/spreadsheets/d/test-id/edit"
 
-    await handle_start(start_message)  # type: ignore[arg-type]
-    await handle_help(help_message, max_emails_per_message=7)  # type: ignore[arg-type]
+    await handle_start(start_message, spreadsheet_url=url)  # type: ignore[arg-type]
+    await handle_help(
+        help_message,
+        max_emails_per_message=7,
+        spreadsheet_url=url,
+    )  # type: ignore[arg-type]
 
     assert "name@example.com" in start_message.replies[0]
     assert "Задача 2" in start_message.replies[0]
+    assert f'href="{url}"' in start_message.replies[0]
     assert "до 7 адресов" in help_message.replies[0]
+    assert f'href="{url}"' in help_message.replies[0]
 
 
 def test_confirmation_text_escapes_html() -> None:
@@ -267,3 +275,30 @@ def test_fit_reply_text_multiline_keeps_whole_lines() -> None:
     assert fitted.endswith("…")
     assert "&amp;…" not in fitted
     assert len(fitted) <= 40
+
+
+def test_help_text_escapes_spreadsheet_url() -> None:
+    url = 'https://example.com/?a=1&b="x"'
+
+    text = build_help_text(5, url)
+
+    assert "&amp;" in text
+    assert "&quot;" in text
+    assert '"x"' not in text
+
+
+def test_dispatcher_exposes_spreadsheet_url() -> None:
+    from types import SimpleNamespace
+
+    from app.main import build_dispatcher
+
+    config = SimpleNamespace(
+        max_emails_per_message=5,
+        max_raw_message_chars=500,
+        google_spreadsheet_id="test-sheet-id",
+    )
+    dispatcher = build_dispatcher(config, object())  # type: ignore[arg-type]
+
+    assert dispatcher["spreadsheet_url"] == (
+        "https://docs.google.com/spreadsheets/d/test-sheet-id/edit"
+    )

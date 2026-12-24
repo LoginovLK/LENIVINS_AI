@@ -29,6 +29,9 @@ def build_dispatcher(config: Config, sheets: SheetsService) -> Dispatcher:
     dispatcher["sheets"] = sheets
     dispatcher["max_emails_per_message"] = config.max_emails_per_message
     dispatcher["max_raw_message_chars"] = config.max_raw_message_chars
+    dispatcher["spreadsheet_url"] = (
+        f"https://docs.google.com/spreadsheets/d/{config.google_spreadsheet_id}/edit"
+    )
     dispatcher.include_router(create_router())
     dispatcher.errors.register(handle_error)
     return dispatcher

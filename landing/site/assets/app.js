@@ -11,8 +11,8 @@ import {
   getKpi,
   getResponse,
   getWorkload,
-} from './model.js?v=20261224p';
-import { renderFlowChart, renderFunnelChart, renderSpeedChart } from './charts.js?v=20261224p';
+} from './model.js?v=20261224r';
+import { renderFlowChart, renderFunnelChart, renderSpeedChart } from './charts.js?v=20261224r';
 
 const state = {
   period: 'august',
@@ -62,8 +62,6 @@ const navCurrent = $('[data-nav-current]');
 const sections = $$('main section[id]');
 const summarySection = $('#summary');
 let activeSectionIndex = 0;
-let pendingReplaySection = null;
-let scrollSettleTimer = 0;
 
 function renderPeriod(animate = true) {
   const kpi = getKpi(state.period);
@@ -123,7 +121,12 @@ function renderFunnelView(animate = true) {
   });
 
   if (funnelHost) {
-    renderFunnelChart(funnelHost, { funnel, animate: shouldAnimate });
+    const funnelBlock = funnelHost.closest('[data-reveal]');
+    const funnelVisible = !funnelBlock || funnelBlock.classList.contains('is-visible');
+    renderFunnelChart(funnelHost, {
+      funnel,
+      animate: shouldAnimate && funnelVisible,
+    });
   }
 }
 
@@ -217,10 +220,7 @@ function goToSection(index) {
   const target = sections[Math.min(sections.length - 1, Math.max(0, index))];
   if (!target) return;
   const behavior = reducedMotion.matches ? 'auto' : 'smooth';
-  const targetTop = documentTop(target);
-  const willScroll = Math.abs(window.scrollY - targetTop) > 2;
-  window.scrollTo({ top: targetTop, behavior });
-  pendingReplaySection = !reducedMotion.matches && willScroll ? target : null;
+  window.scrollTo({ top: documentTop(target), behavior });
   setActiveSection(index);
   if (window.history && typeof window.history.replaceState === 'function') {
     window.history.replaceState(null, '', `#${target.id}`);
@@ -262,12 +262,6 @@ function initNavigation() {
       ticking = false;
       updateActiveSection();
     });
-    window.clearTimeout(scrollSettleTimer);
-    scrollSettleTimer = window.setTimeout(() => {
-      const target = pendingReplaySection;
-      pendingReplaySection = null;
-      if (target) replaySection(target);
-    }, 140);
   }, { passive: true });
   window.addEventListener('resize', updateActiveSection, { passive: true });
   const hashId = window.location.hash.replace('#', '');
@@ -348,22 +342,6 @@ function animateChartsIn(section) {
 
 function resetChartsIn(section) {
   $$('.chart-svg', section).forEach((svg) => svg.classList.remove('chart-svg--animated'));
-}
-
-function replaySection(section) {
-  if (!section || reducedMotion.matches) return;
-  const viewport = window.innerHeight;
-  $$('[data-reveal]', section).forEach((target) => {
-    const rect = target.getBoundingClientRect();
-    if (rect.bottom <= 0 || rect.top >= viewport) return;
-    target.classList.remove('is-visible');
-    target.classList.add('is-reset');
-    resetChartsIn(target);
-    void target.offsetWidth;
-    target.classList.remove('is-reset');
-    target.classList.add('is-visible');
-    animateChartsIn(target);
-  });
 }
 
 function initReveal() {

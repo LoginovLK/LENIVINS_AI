@@ -1329,12 +1329,6 @@ h2 {
   transform: none;
 }
 
-.reveal-ready [data-reveal].is-reset {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: none;
-}
-
 .reveal-ready .wrap > [data-reveal]:nth-child(2) {
   transition-delay: 60ms;
 }
@@ -1406,6 +1400,14 @@ h2 {
 
   .footer {
     padding-bottom: 5.25rem;
+  }
+}
+
+@media print {
+  .reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 

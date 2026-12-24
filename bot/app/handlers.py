@@ -34,14 +34,28 @@ NON_TEXT_MESSAGE_TEXT = (
 )
 
 
-def build_help_text(max_emails: int = DEFAULT_MAX_EMAILS_PER_MESSAGE) -> str:
+def build_help_text(
+    max_emails: int = DEFAULT_MAX_EMAILS_PER_MESSAGE,
+    spreadsheet_url: str | None = None,
+) -> str:
     """Текст приветствия и инструкции для /start и /help."""
-    return (
-        "Здравствуйте! Я сохраняю email-адреса в общую Google Таблицу.\n\n"
-        f"Отправьте сообщение с email, например: {EXAMPLE_EMAIL}.\n"
-        "Адрес будет добавлен новой строкой на лист «Задача 2».\n\n"
-        f"В одном сообщении можно указать до {max_emails} адресов."
-    )
+    lines = [
+        "Здравствуйте! Я сохраняю email-адреса в общую Google Таблицу.",
+        "",
+        f"Отправьте сообщение с email, например: {EXAMPLE_EMAIL}.",
+        "Адрес будет добавлен новой строкой на лист «Задача 2».",
+        "",
+        f"В одном сообщении можно указать до {max_emails} адресов.",
+    ]
+    if spreadsheet_url:
+        safe_url = html.escape(spreadsheet_url, quote=True)
+        lines.extend(
+            [
+                "",
+                f'Таблица с результатами: <a href="{safe_url}">открыть Google Таблицу</a>.',
+            ],
+        )
+    return "\n".join(lines)
 
 
 def build_confirmation_text(
@@ -113,6 +127,7 @@ async def _handle_command(
     sheets: SheetsService | None,
     max_emails_per_message: int,
     max_raw_message_chars: int,
+    spreadsheet_url: str | None = None,
 ) -> None:
     text = message.text or ""
     if sheets is not None and extract_emails(text, max_emails=max_emails_per_message + 1):
@@ -123,7 +138,11 @@ async def _handle_command(
             max_raw_message_chars=max_raw_message_chars,
         )
         return
-    await message.answer(fit_reply_text(build_help_text(max_emails_per_message)))
+    await message.answer(
+        fit_reply_text(
+            build_help_text(max_emails_per_message, spreadsheet_url),
+        ),
+    )
 
 
 async def handle_start(
@@ -131,12 +150,14 @@ async def handle_start(
     sheets: SheetsService | None = None,
     max_emails_per_message: int = DEFAULT_MAX_EMAILS_PER_MESSAGE,
     max_raw_message_chars: int = DEFAULT_MAX_RAW_MESSAGE_CHARS,
+    spreadsheet_url: str | None = None,
 ) -> None:
     await _handle_command(
         message,
         sheets,
         max_emails_per_message,
         max_raw_message_chars,
+        spreadsheet_url,
     )
 
 
@@ -145,12 +166,14 @@ async def handle_help(
     sheets: SheetsService | None = None,
     max_emails_per_message: int = DEFAULT_MAX_EMAILS_PER_MESSAGE,
     max_raw_message_chars: int = DEFAULT_MAX_RAW_MESSAGE_CHARS,
+    spreadsheet_url: str | None = None,
 ) -> None:
     await _handle_command(
         message,
         sheets,
         max_emails_per_message,
         max_raw_message_chars,
+        spreadsheet_url,
     )
 
 

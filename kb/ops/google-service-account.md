@@ -12,21 +12,20 @@
    - Роль можно не назначать (достаточно прав, выданных на конкретную таблицу).
    - Нажать **Create and continue**, затем **Done**.
 5. Выпустить ключ: открыть созданный сервисный аккаунт → вкладка **Keys** → **Add key → Create new key → JSON → Create**.
-6. Положить файл ключа в проект:
-   `C:\Users\Blake\Desktop\LENIVINS_AI\bot\secrets\service-account.json`
+6. Положить файл ключа в проект: `bot/secrets/service-account.json`.
    Папка `bot/secrets/` в `.gitignore`; в репозиторий, чат и логи ключ не попадает.
 
-Фактические реквизиты: сервисный аккаунт `bot-sheets@lenivins-sheets-518623.iam.gserviceaccount.com`, проект `lenivins-sheets-518623`.
+Фактические реквизиты сервисного аккаунта находятся в локальном ключе `bot/secrets/service-account.json` (`client_email`, `project_id`).
 
 ## Часть 2. Google Таблица (создана 2026-12-24)
 
-Таблица «LENIVINS.AI — тестовое задание» создана в аккаунте `indianlev@gmail.com`: https://docs.google.com/spreadsheets/d/1w1QnMAJv89DVIxC83jY608qL9nifHRcEZyZEJYOQSIQ/edit. Листы «Задание №1» и «Задача 2» настроены; сервисный аккаунт и `levloginovk@gmail.com` имеют право редактора, доступ по ссылке — читатель.
+Таблица «LENIVINS.AI — тестовое задание» создана в аккаунте владельца: https://docs.google.com/spreadsheets/d/1w1QnMAJv89DVIxC83jY608qL9nifHRcEZyZEJYOQSIQ/edit. Листы «Задание №1» и «Задача 2» настроены; владелец и сервисный аккаунт имеют право редактора, доступ по ссылке — читатель.
 
 Сервисные аккаунты не имеют квоты хранилища (`storageQuota.limit = 0`) и не могут создавать файлы в Google Drive. Таблицу создаёт владелец аккаунта и выдаёт доступ сервисному аккаунту.
 
 1. Создать таблицу: [sheets.new](https://sheets.new), переименовать в `LENIVINS.AI — тестовое задание`.
 2. Переименовать первый лист в `Задание №1`, добавить второй лист `Задача 2`.
-3. **Настройки доступа** → добавить `bot-sheets@lenivins-sheets-518623.iam.gserviceaccount.com` с правом **Редактор**.
+3. **Настройки доступа** → добавить `client_email` из ключа сервисного аккаунта с правом **Редактор**.
 4. **Общий доступ** → «Все, у кого есть ссылка» → **Читатель**.
 5. Передать агенту ссылку на таблицу (ID берётся из URL).
 
