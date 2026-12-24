@@ -16,6 +16,7 @@
   - [Windows](#windows)
   - [Команды Make](#команды-make)
 - [Настройка Telegram-бота](#настройка-telegram-бота)
+  - [Переменные окружения](#переменные-окружения)
 - [Google Таблица](#google-таблица)
 - [Тестирование](#тестирование)
 - [Безопасность](#безопасность)
@@ -157,7 +158,22 @@ make up-tg
 4. Запустить `make up-tg`; журнал — `make logs-tg`, проверка — `make check-tg`.
 5. Проверочный сценарий: отправить боту `/start`; отправить `user@example.com` — адрес появляется новой строкой на листе «Задача 2»; отправить текст без адреса — бот отвечает подсказкой и строку не добавляет.
 
-Переменные окружения (`bot/.env.example`): `TELEGRAM_BOT_TOKEN`, `GOOGLE_SPREADSHEET_ID`, `GOOGLE_SHEET_NAME`, `GOOGLE_SERVICE_ACCOUNT_FILE`, `LOG_DIR`, `LOG_LEVEL`, `HEARTBEAT_FILE`, `MAX_EMAILS_PER_MESSAGE`, `MAX_RAW_MESSAGE_CHARS`.
+### Переменные окружения
+
+Шаблон переменных бота — `bot/.env.example`; локальный `bot/.env` создаётся командой `make init` и в git не попадает. Переменная `WEB_PORT` относится к веб-сервису и задаётся в окружении Make/Compose.
+
+| Переменная | Сервис | Значение по умолчанию / пример | Назначение |
+|---|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | `tg` | обязательна | токен бота из BotFather в формате `<id>:<ключ>` |
+| `GOOGLE_SPREADSHEET_ID` | `tg` | обязательна; подставляется `make init` из `bot/secrets/spreadsheet_id.txt` | идентификатор Google Таблицы из URL |
+| `GOOGLE_SHEET_NAME` | `tg` | `Задача 2` | имя листа для записи email |
+| `GOOGLE_SERVICE_ACCOUNT_FILE` | `tg` | `/run/secrets/service-account.json` | путь к JSON-ключу сервисного аккаунта внутри контейнера |
+| `LOG_DIR` | `tg` | `/var/log/lenivins` | каталог файловых журналов |
+| `LOG_LEVEL` | `tg` | `INFO` | уровень логирования: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
+| `HEARTBEAT_FILE` | `tg` | `$LOG_DIR/heartbeat` | файл heartbeat для healthcheck |
+| `MAX_EMAILS_PER_MESSAGE` | `tg` | `5` | максимум email в одном сообщении (1–50) |
+| `MAX_RAW_MESSAGE_CHARS` | `tg` | `500` | обрезка исходного сообщения в таблице (1–4096) |
+| `WEB_PORT` | `web` | `8080` | внешний порт лендинга (`http://localhost:8080`) |
 
 ## Google Таблица
 
