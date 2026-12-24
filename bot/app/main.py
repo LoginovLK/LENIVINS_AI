@@ -6,6 +6,7 @@ import asyncio
 import logging
 import sys
 
+import aiohttp
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
@@ -15,7 +16,7 @@ from .config import Config, ConfigError, load_config
 from .handlers import create_router
 from .health import heartbeat_loop
 from .logging_setup import setup_logging
-from .sheets import SheetsService, create_sheets_client
+from .sheets import SHEETS_TIMEOUT_SECONDS, SheetsService, create_sheets_client
 
 ERROR_REPLY_TEXT = (
     "Произошла внутренняя ошибка. Попробуйте отправить сообщение ещё раз."
@@ -77,31 +78,48 @@ async def _stop_heartbeat(task: asyncio.Task[None]) -> None:
 
 async def _run(config: Config) -> None:
     logger = logging.getLogger(__name__)
-    sheets_client = create_sheets_client(
-        service_account_file=config.google_service_account_file,
-        spreadsheet_id=config.google_spreadsheet_id,
-        sheet_name=config.google_sheet_name,
+    http_timeout = aiohttp.ClientTimeout(
+        total=SHEETS_TIMEOUT_SECONDS,
+        connect=10,
+        sock_read=20,
     )
-    sheets = SheetsService(client=sheets_client, sheet_name=config.google_sheet_name)
-    bot = Bot(
-        token=config.telegram_bot_token,
-        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
-    )
-    dispatcher = build_dispatcher(config, sheets)
-    heartbeat_task: asyncio.Task[None] = asyncio.create_task(
-        heartbeat_loop(config.heartbeat_file),
-        name="heartbeat",
-    )
-    logger.info("Запуск бота, лист «%s»", config.google_sheet_name)
+    http_session = aiohttp.ClientSession(timeout=http_timeout)
+    bot: Bot | None = None
     try:
-        await dispatcher.start_polling(
-            bot,
-            allowed_updates=dispatcher.resolve_used_update_types(),
+        sheets_client = create_sheets_client(
+            service_account_file=config.google_service_account_file,
+            spreadsheet_id=config.google_spreadsheet_id,
+            sheet_name=config.google_sheet_name,
+            session=http_session,
         )
+        sheets = SheetsService(
+            client=sheets_client,
+            sheet_name=config.google_sheet_name,
+        )
+        bot = Bot(
+            token=config.telegram_bot_token,
+            default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+        )
+        dispatcher = build_dispatcher(config, sheets)
+        heartbeat_task: asyncio.Task[None] = asyncio.create_task(
+            heartbeat_loop(config.heartbeat_file),
+            name="heartbeat",
+        )
+        logger.info("Запуск бота, лист «%s»", config.google_sheet_name)
+        try:
+            await dispatcher.start_polling(
+                bot,
+                allowed_updates=dispatcher.resolve_used_update_types(),
+            )
+        finally:
+            await _stop_heartbeat(heartbeat_task)
     finally:
-        await _stop_heartbeat(heartbeat_task)
-        await bot.session.close()
-        logger.info("Бот остановлен")
+        try:
+            if bot is not None:
+                await bot.session.close()
+        finally:
+            await http_session.close()
+            logger.info("Бот остановлен")
 
 
 def main() -> int:
