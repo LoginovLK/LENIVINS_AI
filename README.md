@@ -136,7 +136,9 @@ make up-tg
 | Команда | Назначение |
 |---|---|
 | `make help` | список целей |
-| `make init` | каталоги, журналы, локальный `bot/.env` |
+| `make deps` | проверка и при необходимости установка `docker.io` и `docker-compose-v2` (Ubuntu/Debian); вызывается автоматически перед сборкой |
+| `make init` | зависимости, каталоги, журналы, локальный `bot/.env` |
+| `make deploy` | `git pull --ff-only`, затем пересборка и перезапуск обоих сервисов (`rebuild` и `rebuild-tg`) |
 | `make up` / `make down` / `make restart` / `make rebuild` | запуск, остановка, перезапуск, пересборка веб-лендинга |
 | `make logs` | tail журналов nginx (`logs/web/access.log`, `logs/web/error.log`) |
 | `make ps` / `make check` / `make shell` / `make test` / `make clean` | состояние, healthz, shell, тесты, удаление контейнера и образа |
@@ -144,6 +146,31 @@ make up-tg
 | `make logs-tg` | tail журнала бота (`logs/tg/bot.log`) |
 | `make ps-tg` / `make check-tg` / `make shell-tg` / `make test-tg` / `make clean-tg` | состояние, heartbeat, shell, тесты, удаление контейнера и образа |
 | `make clean-all` | удаление обоих сервисов и локальных образов |
+
+## Развёртывание на сервере
+
+На сервере проект размещается в отдельном каталоге `/opt/lenivins-ai`; клон создаётся без вложенной директории репозитория:
+
+```bash
+mkdir -p /opt/lenivins-ai && cd /opt/lenivins-ai
+git clone git@github.com:LoginovLK/LENIVINS_AI.git .
+```
+
+Доступ к приватному репозиторию на сервере настроен через отдельный deploy-ключ `/root/.ssh/lenivins_ai_deploy` с правом только чтения; в локальном репозитории он прописан в `core.sshCommand`. Секреты (`bot/.env`, `bot/secrets/service-account.json`, `bot/secrets/spreadsheet_id.txt`) и корневой `.env` переносятся на сервер вручную и в git не попадают.
+
+Корневой `.env` в каталоге проекта переопределяет параметры Make/Compose для сервера, например `WEB_PORT=8081`. Лендинг слушает этот порт снаружи (`http://178.215.236.55:8081/`), бот работает через long polling и входящий порт не открывает. Существующие сервисы сервера (nginx на 80/443, `api.cleery.cc`, `api.movavpn.com`, x-ui и xray) не затрагиваются.
+
+Перед сборкой цель `make deps` проверяет наличие Docker и Compose и при отсутствии устанавливает `docker.io` и `docker-compose-v2` из репозитория Ubuntu (при необходимости через `sudo`) и запускает службу `docker`; от неё зависят `init`, `up`, `rebuild`, `test` и соответствующие `-tg`-цели. Первичная установка `make` и `git` выполняется один раз средствами ОС.
+
+Поток обновления (CI/CD): локально выполняется `git push origin main`; на сервере — `cd /opt/lenivins-ai && make deploy`, что равносильно:
+
+```bash
+git pull --ff-only
+make rebuild
+make rebuild-tg
+```
+
+То есть после каждого обновления пересобираются и перезапускаются оба сервиса — лендинг и Telegram-бот.
 
 ## Настройка Telegram-бота
 
@@ -155,7 +182,7 @@ make up-tg
 
 ### Переменные окружения
 
-Шаблон переменных бота — `bot/.env.example`; локальный `bot/.env` создаётся командой `make init` и в git не попадает. Переменная `WEB_PORT` относится к веб-сервису и задаётся в окружении Make/Compose.
+Шаблон переменных бота — `bot/.env.example`; локальный `bot/.env` создаётся командой `make init` и в git не попадает. Переменная `WEB_PORT` относится к веб-сервису и задаётся в окружении Make/Compose или в корневом `.env` (файл подключается Makefile и исключён из git).
 
 | Переменная | Сервис | Значение по умолчанию / пример | Назначение |
 |---|---|---|---|

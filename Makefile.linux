@@ -1,4 +1,7 @@
+-include .env
+
 SHELL := /bin/sh
+SUDO := $(shell if [ "$$(id -u)" -ne 0 ]; then echo sudo; fi)
 COMPOSE ?= docker compose
 PYTHON ?= python3
 COMPOSE_WEB := $(COMPOSE) -f docker-compose.yml
@@ -7,15 +10,36 @@ WEB_PORT ?= 8080
 
 .DEFAULT_GOAL := help
 
-.PHONY: help init up down restart rebuild logs ps check test shell clean \
+.PHONY: help deps init deploy up down restart rebuild logs ps check test shell clean \
         up-tg down-tg restart-tg rebuild-tg logs-tg ps-tg check-tg test-tg shell-tg clean-tg clean-all
 
 help: ## показать список команд
 	@awk 'BEGIN {FS = ":.*##"; printf "\nLENIVINS.AI — команды make:\n\n"} /^[a-zA-Z0-9_-]+:.*##/ {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@printf "\n"
 
-init: ## создать каталоги, логи и локальный bot/.env
+deps: ## проверить и при необходимости установить Docker и Compose (Ubuntu/Debian)
+	@if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then \
+		if ! command -v apt-get >/dev/null 2>&1; then \
+			echo "ERROR: Docker/Compose не найдены, apt-get недоступен — установите Docker вручную"; \
+			exit 1; \
+		fi; \
+		echo "==> Установка docker.io и docker-compose-v2"; \
+		$(SUDO) apt-get update -qq; \
+		$(SUDO) env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends docker.io docker-compose-v2; \
+	fi
+	@if ! docker info >/dev/null 2>&1; then \
+		echo "==> Запуск службы docker"; \
+		$(SUDO) systemctl enable --now docker; \
+	fi
+	@docker info >/dev/null 2>&1 || { echo "ERROR: нет доступа к Docker daemon (нужен root или группа docker)"; exit 1; }
+
+init: deps ## создать каталоги, логи и локальный bot/.env
 	$(PYTHON) scripts/init.py
+
+deploy: ## обновить код (git pull --ff-only) и пересобрать оба сервиса
+	git pull --ff-only
+	$(MAKE) rebuild
+	$(MAKE) rebuild-tg
 
 up: init ## собрать и запустить веб-лендинг
 	WEB_PORT=$(WEB_PORT) $(COMPOSE_WEB) up -d --build
@@ -38,7 +62,7 @@ ps: ## состояние контейнеров веб-лендинга
 check: ## проверить healthz веб-лендинга
 	$(COMPOSE_WEB) exec -T web wget -q -O - http://127.0.0.1/healthz
 
-test: ## запустить тесты модели лендинга в Docker
+test: deps ## запустить тесты модели лендинга в Docker
 	$(COMPOSE_WEB) --profile test build web-test && $(COMPOSE_WEB) --profile test run --rm web-test
 
 shell: ## открыть shell в контейнере веб-лендинга
@@ -71,7 +95,7 @@ ps-tg: ## состояние контейнера Telegram-бота
 check-tg: ## проверить heartbeat Telegram-бота
 	$(COMPOSE_TG) exec -T tg python -m app.healthcheck
 
-test-tg: ## запустить тесты Telegram-бота в Docker
+test-tg: deps ## запустить тесты Telegram-бота в Docker
 	$(COMPOSE_TG) --profile test build tg-test && $(COMPOSE_TG) --profile test run --rm tg-test
 
 shell-tg: ## открыть shell в контейнере Telegram-бота
