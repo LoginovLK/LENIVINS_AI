@@ -205,7 +205,8 @@ test('статические тексты лендинга согласован�
   assert.doesNotMatch(html, /rec-hint|rec-caveat/);
   assert.match(html, /class="section-nav"/);
   assert.equal((html.match(/data-section-link=/g) ?? []).length, 6);
-  assert.equal((html.match(/data-reveal/g) ?? []).length, 5);
+  assert.equal((html.match(/data-reveal/g) ?? []).length, 13);
+  assert.equal((html.match(/<section[^>]*data-reveal/g) ?? []).length, 0);
   assert.match(html, /data-nav="prev"/);
   assert.match(html, /data-nav="next"/);
   assert.match(html, /<title>NovaSkill: свой отдел продаж вместо аутсорса<\/title>/);

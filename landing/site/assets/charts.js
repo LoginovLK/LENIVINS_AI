@@ -1,4 +1,4 @@
-import { formatNumber, formatPercent } from './model.js?v=20261224i';
+import { formatNumber, formatPercent } from './model.js?v=20261224p';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

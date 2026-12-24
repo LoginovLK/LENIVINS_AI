@@ -9,8 +9,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261224i">
-  <script type="module" src="assets/app.js?v=20261224i"></script>
+  <link rel="stylesheet" href="assets/styles.css?v=20261224p">
+  <script type="module" src="assets/app.js?v=20261224p"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -89,16 +89,16 @@
       </div>
     </section>
 
-    <section id="flow" class="section" aria-labelledby="flow-title" data-reveal>
+    <section id="flow" class="section" aria-labelledby="flow-title">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <h2 id="flow-title">Динамика потока</h2>
           </div>
           <p class="section-lead">Тёплый поток вырос с 92 до 176 контактов в день, горячие заявки — с 9 до 18.</p>
         </div>
 
-        <div class="flow-grid">
+        <div class="flow-grid" data-reveal>
           <figure class="flow-figure">
             <div id="flow-chart" class="chart-host"></div>
             <figcaption class="figure-caption">Активный месяц выделен цветом.</figcaption>
@@ -119,23 +119,23 @@
       </div>
     </section>
 
-    <section id="funnel" class="section" aria-labelledby="funnel-title" data-reveal>
+    <section id="funnel" class="section" aria-labelledby="funnel-title">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <h2 id="funnel-title">Воронка продаж</h2>
           </div>
           <p class="section-lead">Из 100 тёплых контактов до полной оплаты доходят 7, из 100 горячих заявок 43. Разница в 6,1 раза определяет приоритет работы с горячими заявками.</p>
         </div>
 
-        <div class="funnel-tools">
+        <div class="funnel-tools" data-reveal>
           <div class="segmented" role="group" aria-label="Тип воронки">
             <button type="button" class="seg-btn" data-funnel="warm" aria-pressed="true">Тёплые контакты</button>
             <button type="button" class="seg-btn" data-funnel="hot" aria-pressed="false">Горячие заявки</button>
           </div>
         </div>
 
-        <div class="funnel-grid">
+        <div class="funnel-grid" data-reveal>
           <figure class="funnel-figure">
             <div id="funnel-chart" class="chart-host"></div>
             <figcaption class="figure-caption">Из 100 <span data-funnel-kind>тёплых контактов</span>; конверсия — от предыдущего этапа.</figcaption>
@@ -145,16 +145,16 @@
       </div>
     </section>
 
-    <section id="capacity" class="section" aria-labelledby="capacity-title" data-reveal>
+    <section id="capacity" class="section" aria-labelledby="capacity-title">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <h2 id="capacity-title">Загрузка и расчёт штата</h2>
           </div>
           <p class="section-lead">Поток требует 48 ч полезной работы в день, один менеджер даёт 7 ч за смену.</p>
         </div>
 
-        <div class="capacity-grid">
+        <div class="capacity-grid" data-reveal>
           <div class="outsource">
             <h3 class="subhead">Текущая команда подрядчика</h3>
             <dl class="outsource-list">
@@ -207,7 +207,7 @@
           </div>
         </div>
 
-        <div class="staffing">
+        <div class="staffing" data-reveal>
           <h3 class="subhead">Расчёт штата</h3>
           <p class="staffing-lead">Допущения: поток требует 48 ч полезной работы в день, один менеджер даёт 7 ч за смену, отдел работает 7 дней в неделю, один сотрудник выходит на 6 смен в неделю. Резерв рассчитан на один запуск в неделю (2 пиковых дня) и линейный рост трудозатрат с потоком контактов; пиковый день запуска — 420 контактов против 176 в августе.</p>
           <table class="calc-table">
@@ -262,16 +262,16 @@
       </div>
     </section>
 
-    <section id="speed" class="section" aria-labelledby="speed-title" data-reveal>
+    <section id="speed" class="section" aria-labelledby="speed-title">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <h2 id="speed-title">Скорость обработки</h2>
           </div>
           <p class="section-lead">Только 6% сообщений получают ответ за 15 минут, а 65% сначала обрабатывает автоматика.</p>
         </div>
 
-        <div class="speed-grid">
+        <div class="speed-grid" data-reveal>
           <div class="speed-headline">
             <p class="speed-figure">
               <span class="speed-value">8 ч 40 мин</span>
@@ -285,20 +285,20 @@
           </figure>
         </div>
 
-        <p class="speed-note">Смены собственного отдела строятся вокруг вечернего окна 18:30–22:30, когда приходит 64% контактов.</p>
+        <p class="speed-note" data-reveal>Смены собственного отдела строятся вокруг вечернего окна 18:30–22:30, когда приходит 64% контактов.</p>
       </div>
     </section>
 
-    <section id="recommendation" class="section section--recommendation" aria-labelledby="rec-title" data-reveal>
+    <section id="recommendation" class="section section--recommendation" aria-labelledby="rec-title">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <h2 id="rec-title">Рекомендация</h2>
           </div>
           <p class="section-lead">Перейти на свой отдел из 12 менеджеров, в дни запуска усиливать его подрядчиком и проверить результат на пилоте 4–6 недель.</p>
         </div>
 
-        <div class="rec-actions">
+        <div class="rec-actions" data-reveal>
           <button type="button" class="btn-primary" id="recommendation-toggle" aria-expanded="false" aria-controls="recommendation-panel">Показать рекомендацию</button>
         </div>
 

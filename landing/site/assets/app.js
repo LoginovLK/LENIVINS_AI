@@ -11,8 +11,8 @@ import {
   getKpi,
   getResponse,
   getWorkload,
-} from './model.js?v=20261224i';
-import { renderFlowChart, renderFunnelChart, renderSpeedChart } from './charts.js?v=20261224i';
+} from './model.js?v=20261224p';
+import { renderFlowChart, renderFunnelChart, renderSpeedChart } from './charts.js?v=20261224p';
 
 const state = {
   period: 'august',
@@ -62,6 +62,8 @@ const navCurrent = $('[data-nav-current]');
 const sections = $$('main section[id]');
 const summarySection = $('#summary');
 let activeSectionIndex = 0;
+let pendingReplaySection = null;
+let scrollSettleTimer = 0;
 
 function renderPeriod(animate = true) {
   const kpi = getKpi(state.period);
@@ -86,7 +88,13 @@ function renderPeriod(animate = true) {
   }
 
   if (flowHost) {
-    renderFlowChart(flowHost, { months: MONTHS, activeId: state.period, animate: shouldAnimate });
+    const flowBlock = flowHost.closest('[data-reveal]');
+    const flowVisible = !flowBlock || flowBlock.classList.contains('is-visible');
+    renderFlowChart(flowHost, {
+      months: MONTHS,
+      activeId: state.period,
+      animate: shouldAnimate && flowVisible,
+    });
   }
 }
 
@@ -174,7 +182,7 @@ function setRecommendation(open) {
   if (open) {
     const behavior = reducedMotion.matches ? 'auto' : 'smooth';
     requestAnimationFrame(() => {
-      recommendationPanel.scrollIntoView({ behavior, block: 'start' });
+      recommendationToggle.scrollIntoView({ behavior, block: 'start' });
     });
   }
 }
@@ -209,7 +217,10 @@ function goToSection(index) {
   const target = sections[Math.min(sections.length - 1, Math.max(0, index))];
   if (!target) return;
   const behavior = reducedMotion.matches ? 'auto' : 'smooth';
-  window.scrollTo({ top: documentTop(target), behavior });
+  const targetTop = documentTop(target);
+  const willScroll = Math.abs(window.scrollY - targetTop) > 2;
+  window.scrollTo({ top: targetTop, behavior });
+  pendingReplaySection = !reducedMotion.matches && willScroll ? target : null;
   setActiveSection(index);
   if (window.history && typeof window.history.replaceState === 'function') {
     window.history.replaceState(null, '', `#${target.id}`);
@@ -251,6 +262,12 @@ function initNavigation() {
       ticking = false;
       updateActiveSection();
     });
+    window.clearTimeout(scrollSettleTimer);
+    scrollSettleTimer = window.setTimeout(() => {
+      const target = pendingReplaySection;
+      pendingReplaySection = null;
+      if (target) replaySection(target);
+    }, 140);
   }, { passive: true });
   window.addEventListener('resize', updateActiveSection, { passive: true });
   const hashId = window.location.hash.replace('#', '');
@@ -260,7 +277,7 @@ function initNavigation() {
 }
 
 function initWheelPaging() {
-  if (!sections.length || reducedMotion.matches) return;
+  if (!sections.length) return;
   let locked = false;
   let accumulated = 0;
   let resetTimer = 0;
@@ -268,7 +285,7 @@ function initWheelPaging() {
   const cooldown = 700;
 
   window.addEventListener('wheel', (event) => {
-    if (event.ctrlKey) return;
+    if (event.ctrlKey || reducedMotion.matches) return;
     const rawDelta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
     if (Math.abs(rawDelta) < 1) return;
     if (locked) {
@@ -311,6 +328,7 @@ function initHeroMotion() {
   if (!('IntersectionObserver' in window)) return;
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
+      if (reducedMotion.matches) return;
       if (entry.isIntersecting) {
         if (!entry.target.classList.contains('hero-animated')) {
           entry.target.classList.add('hero-animated');
@@ -332,6 +350,22 @@ function resetChartsIn(section) {
   $$('.chart-svg', section).forEach((svg) => svg.classList.remove('chart-svg--animated'));
 }
 
+function replaySection(section) {
+  if (!section || reducedMotion.matches) return;
+  const viewport = window.innerHeight;
+  $$('[data-reveal]', section).forEach((target) => {
+    const rect = target.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= viewport) return;
+    target.classList.remove('is-visible');
+    target.classList.add('is-reset');
+    resetChartsIn(target);
+    void target.offsetWidth;
+    target.classList.remove('is-reset');
+    target.classList.add('is-visible');
+    animateChartsIn(target);
+  });
+}
+
 function initReveal() {
   const targets = $$('[data-reveal]');
   if (!targets.length) return;
@@ -350,7 +384,7 @@ function initReveal() {
         resetChartsIn(entry.target);
       }
     });
-  }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
+  }, { threshold: 0, rootMargin: '0px' });
   targets.forEach((target) => observer.observe(target));
 }
 
