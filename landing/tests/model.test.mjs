@@ -200,6 +200,20 @@ test('статические тексты лендинга согласован�
   assert.match(html, new RegExp(`около ${staff.peakPerShift} человек в смене`));
   assert.match(html, /≈ 6 человек временного пула/);
   assert.match(html, /тёплых контактов/);
+  assert.doesNotMatch(html, /Аналитическая записка/);
+  assert.doesNotMatch(html, /Все цифры вымышлены/);
+  assert.doesNotMatch(html, /rec-hint|rec-caveat/);
+  assert.match(html, /class="section-nav"/);
+  assert.equal((html.match(/data-section-link=/g) ?? []).length, 6);
+  assert.equal((html.match(/data-reveal/g) ?? []).length, 5);
+  assert.match(html, /data-nav="prev"/);
+  assert.match(html, /data-nav="next"/);
+  assert.match(html, /Краткий вывод/);
+  assert.match(html, /<title>NovaSkill: свой отдел продаж вместо аутсорса<\/title>/);
+  assert.match(html, /Свой отдел продаж вместо аутсорса/);
+  assert.match(html, /Переходить стоит\./);
+  assert.match(html, /Объект/);
+  assert.doesNotMatch(html, /<dt>Кому<\/dt>|<dt>Подготовлено<\/dt>/);
 });
 
 test('данные о потоке, подрядчике и скорости обработки', () => {

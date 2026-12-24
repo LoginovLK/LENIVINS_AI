@@ -1,4 +1,4 @@
-import { formatNumber, formatPercent } from './model.js?v=20261224';
+import { formatNumber, formatPercent } from './model.js?v=20261224f';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -17,9 +17,9 @@ function measure(container, fallback, min = 280) {
   return Math.max(min, measured);
 }
 
-function createSvg(width, height, label) {
+function createSvg(width, height, label, animate = true) {
   return svgEl('svg', {
-    class: 'chart-svg',
+    class: animate ? 'chart-svg chart-svg--animated' : 'chart-svg',
     viewBox: `0 0 ${width} ${height}`,
     width,
     height,
@@ -136,6 +136,7 @@ function appendFlowFacts(svg, months, activeId, padL, padR, plotW) {
   svg.append(
     svgEl('path', {
       class: 'chart-line',
+      pathLength: 1,
       d: points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.cx} ${point.y}`).join(' '),
     }),
   );
@@ -152,7 +153,7 @@ function appendFlowFacts(svg, months, activeId, padL, padR, plotW) {
   });
 }
 
-export function renderFlowChart(container, { months, activeId }) {
+export function renderFlowChart(container, { months, activeId, animate = true }) {
   const width = measure(container, 640);
   const padL = width < 420 ? 38 : 44;
   const padR = 14;
@@ -167,12 +168,12 @@ export function renderFlowChart(container, { months, activeId }) {
     `Активный месяц: ${activeMonth.label}.`,
   ].join(' ');
 
-  const svg = createSvg(width, height, label);
+  const svg = createSvg(width, height, label, animate);
   appendFlowFacts(svg, months, activeId, padL, padR, plotW);
   container.replaceChildren(svg);
 }
 
-export function renderFunnelChart(container, { funnel }) {
+export function renderFunnelChart(container, { funnel, animate = true }) {
   const width = measure(container, 600);
   const scaleW = Math.max(130, width - 96);
   const rowH = 88;
@@ -183,7 +184,7 @@ export function renderFunnelChart(container, { funnel }) {
     .join('; ');
   const label = `Воронка, ${funnel.label.toLowerCase()}, из 100 контактов. ${stagesText}.`;
 
-  const svg = createSvg(width, height, label);
+  const svg = createSvg(width, height, label, animate);
   const lastIndex = funnel.stages.length - 1;
 
   funnel.stages.forEach((stage, index) => {
@@ -225,7 +226,7 @@ export function renderFunnelChart(container, { funnel }) {
   container.replaceChildren(svg);
 }
 
-export function renderSpeedChart(container, response) {
+export function renderSpeedChart(container, response, { animate = true } = {}) {
   const width = measure(container, 600);
   const rows = [
     { label: 'За 15 минут', value: response.within15Pct, tone: 'accent' },
@@ -241,7 +242,7 @@ export function renderSpeedChart(container, response) {
     `В пределах 3 рабочих часов отвечают на ${formatPercent(response.within3hPct)} сообщений.`,
   ].join(' ');
 
-  const svg = createSvg(width, height, label);
+  const svg = createSvg(width, height, label, animate);
 
   rows.forEach((row, index) => {
     const y = index * rowH;

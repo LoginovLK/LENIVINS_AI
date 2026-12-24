@@ -11,8 +11,8 @@ import {
   getKpi,
   getResponse,
   getWorkload,
-} from './model.js?v=20261224';
-import { renderFlowChart, renderFunnelChart, renderSpeedChart } from './charts.js?v=20261224';
+} from './model.js?v=20261224f';
+import { renderFlowChart, renderFunnelChart, renderSpeedChart } from './charts.js?v=20261224f';
 
 const state = {
   period: 'august',
@@ -55,9 +55,16 @@ const calcNodes = {
 
 const recommendationToggle = $('#recommendation-toggle');
 const recommendationPanel = $('#recommendation-panel');
+const sectionLinks = $$('[data-section-link]');
+const navPrev = $('[data-nav="prev"]');
+const navNext = $('[data-nav="next"]');
+const navCurrent = $('[data-nav-current]');
+const sections = $$('main section[id]');
+let activeSectionIndex = 0;
 
-function renderPeriod() {
+function renderPeriod(animate = true) {
   const kpi = getKpi(state.period);
+  const shouldAnimate = animate && !reducedMotion.matches;
 
   periodButtons.forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.period === state.period));
@@ -78,12 +85,13 @@ function renderPeriod() {
   }
 
   if (flowHost) {
-    renderFlowChart(flowHost, { months: MONTHS, activeId: state.period });
+    renderFlowChart(flowHost, { months: MONTHS, activeId: state.period, animate: shouldAnimate });
   }
 }
 
-function renderFunnelView() {
+function renderFunnelView(animate = true) {
   const funnel = getFunnel(state.funnel);
+  const shouldAnimate = animate && !reducedMotion.matches;
 
   funnelButtons.forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.funnel === state.funnel));
@@ -106,7 +114,7 @@ function renderFunnelView() {
   });
 
   if (funnelHost) {
-    renderFunnelChart(funnelHost, { funnel });
+    renderFunnelChart(funnelHost, { funnel, animate: shouldAnimate });
   }
 }
 
@@ -132,9 +140,10 @@ function renderManagers() {
     : `Смена закрывает ${formatNumber(result.capacityHours, 0)} ч при потребности ${formatNumber(result.demandHours, 0)} ч.`;
 }
 
-function renderSpeed() {
+function renderSpeed(animate = true) {
   const response = getResponse();
-  if (speedHost) renderSpeedChart(speedHost, response);
+  const shouldAnimate = animate && !reducedMotion.matches;
+  if (speedHost) renderSpeedChart(speedHost, response, { animate: shouldAnimate });
 }
 
 function setPeriod(periodId) {
@@ -169,6 +178,100 @@ function setRecommendation(open) {
   }
 }
 
+function setActiveSection(index) {
+  if (!sections.length) return;
+  const clamped = Math.min(sections.length - 1, Math.max(0, index));
+  activeSectionIndex = clamped;
+  const activeId = sections[clamped].id;
+  sectionLinks.forEach((link) => {
+    const active = link.dataset.sectionLink === activeId;
+    link.classList.toggle('is-active', active);
+    if (active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  if (navCurrent) navCurrent.textContent = String(clamped + 1).padStart(2, '0');
+  if (navPrev) navPrev.disabled = clamped === 0;
+  if (navNext) navNext.disabled = clamped === sections.length - 1;
+}
+
+function goToSection(index) {
+  const target = sections[Math.min(sections.length - 1, Math.max(0, index))];
+  if (!target) return;
+  const behavior = reducedMotion.matches ? 'auto' : 'smooth';
+  target.scrollIntoView({ behavior, block: 'start' });
+  setActiveSection(index);
+  if (window.history && typeof window.history.replaceState === 'function') {
+    window.history.replaceState(null, '', `#${target.id}`);
+  }
+}
+
+function updateActiveSection() {
+  if (!sections.length) return;
+  const root = document.documentElement;
+  const atBottom = window.innerHeight + window.scrollY >= root.scrollHeight - 4;
+  if (atBottom) {
+    setActiveSection(sections.length - 1);
+    return;
+  }
+  const line = window.innerHeight * 0.4;
+  let current = 0;
+  sections.forEach((section, index) => {
+    if (section.getBoundingClientRect().top <= line) current = index;
+  });
+  setActiveSection(current);
+}
+
+function initNavigation() {
+  if (!sections.length) return;
+  sectionLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const index = sections.findIndex((section) => section.id === link.dataset.sectionLink);
+      if (index >= 0) goToSection(index);
+    });
+  });
+  if (navPrev) navPrev.addEventListener('click', () => goToSection(activeSectionIndex - 1));
+  if (navNext) navNext.addEventListener('click', () => goToSection(activeSectionIndex + 1));
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      updateActiveSection();
+    });
+  }, { passive: true });
+  window.addEventListener('resize', updateActiveSection, { passive: true });
+  const hashId = window.location.hash.replace('#', '');
+  const initialIndex = sections.findIndex((section) => section.id === hashId);
+  setActiveSection(initialIndex >= 0 ? initialIndex : 0);
+  requestAnimationFrame(updateActiveSection);
+}
+
+function animateChartsIn(section) {
+  if (reducedMotion.matches) return;
+  $$('.chart-svg', section).forEach((svg) => svg.classList.add('chart-svg--animated'));
+}
+
+function initReveal() {
+  const targets = $$('[data-reveal]');
+  if (!targets.length) return;
+  if (!('IntersectionObserver' in window) || reducedMotion.matches) {
+    targets.forEach((target) => target.classList.add('is-visible'));
+    return;
+  }
+  document.documentElement.classList.add('reveal-ready');
+  const observer = new IntersectionObserver((entries, revealObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      animateChartsIn(entry.target);
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
+  targets.forEach((target) => observer.observe(target));
+}
+
 function bindEvents() {
   periodButtons.forEach((button) => {
     button.addEventListener('click', () => setPeriod(button.dataset.period));
@@ -190,9 +293,9 @@ function bindEvents() {
 function observeResize() {
   if (typeof ResizeObserver !== 'function') {
     window.addEventListener('resize', () => {
-      renderPeriod();
-      renderFunnelView();
-      renderSpeed();
+      renderPeriod(false);
+      renderFunnelView(false);
+      renderSpeed(false);
     });
     return;
   }
@@ -213,9 +316,9 @@ function observeResize() {
     if (!changed || frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      renderPeriod();
-      renderFunnelView();
-      renderSpeed();
+      renderPeriod(false);
+      renderFunnelView(false);
+      renderSpeed(false);
     });
   });
 
@@ -225,12 +328,14 @@ function observeResize() {
 function init() {
   slider.value = String(state.managers);
   bindEvents();
-  renderPeriod();
-  renderFunnelView();
+  renderPeriod(false);
+  renderFunnelView(false);
   renderManagers();
-  renderSpeed();
+  renderSpeed(false);
   observeResize();
   setRecommendation(false);
+  initNavigation();
+  initReveal();
 }
 
 init();

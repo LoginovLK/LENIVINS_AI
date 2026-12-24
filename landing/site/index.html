@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NovaSkill: собственный отдел продаж, расчёт штата и решение</title>
-  <meta name="description" content="Аналитическая записка NovaSkill: динамика потока, воронка, загрузка команды, расчёт штата и рекомендация по переходу на собственный отдел продаж.">
+  <title>NovaSkill: свой отдел продаж вместо аутсорса</title>
+  <meta name="description" content="Отчёт NovaSkill: динамика потока, воронка, загрузка команды, расчёт штата и рекомендация по переходу на собственный отдел продаж.">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/styles.css?v=20261224">
-  <script type="module" src="assets/app.js?v=20261224"></script>
+  <link rel="stylesheet" href="assets/styles.css?v=20261224f">
+  <script type="module" src="assets/app.js?v=20261224f"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -18,9 +18,26 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <span class="brand">NovaSkill</span>
-      <span class="topbar-meta">Аналитическая записка · Июнь–август 2026</span>
     </div>
   </header>
+
+  <nav class="section-nav" aria-label="Разделы отчёта">
+    <button type="button" class="section-nav__arrow" data-nav="prev" aria-label="Предыдущий раздел" disabled>
+      <span aria-hidden="true">↑</span>
+    </button>
+    <ol class="section-nav__list">
+      <li><a class="section-nav__item is-active" href="#summary" data-section-link="summary" aria-current="location"><span class="section-nav__num">01</span><span class="section-nav__label">Решение</span></a></li>
+      <li><a class="section-nav__item" href="#flow" data-section-link="flow"><span class="section-nav__num">02</span><span class="section-nav__label">Поток</span></a></li>
+      <li><a class="section-nav__item" href="#funnel" data-section-link="funnel"><span class="section-nav__num">03</span><span class="section-nav__label">Воронка</span></a></li>
+      <li><a class="section-nav__item" href="#capacity" data-section-link="capacity"><span class="section-nav__num">04</span><span class="section-nav__label">Штат</span></a></li>
+      <li><a class="section-nav__item" href="#speed" data-section-link="speed"><span class="section-nav__num">05</span><span class="section-nav__label">Скорость</span></a></li>
+      <li><a class="section-nav__item" href="#recommendation" data-section-link="recommendation"><span class="section-nav__num">06</span><span class="section-nav__label">Рекомендация</span></a></li>
+    </ol>
+    <button type="button" class="section-nav__arrow" data-nav="next" aria-label="Следующий раздел">
+      <span aria-hidden="true">↓</span>
+    </button>
+    <p class="section-nav__status" aria-hidden="true"><span data-nav-current>01</span> / 06</p>
+  </nav>
 
   <main id="main" tabindex="-1">
     <noscript>
@@ -31,15 +48,15 @@
       <div class="wrap">
         <div class="hero-grid">
           <div class="hero-main">
-            <p class="kicker"><span class="section-num">01</span> Вывод</p>
-            <h1 id="summary-title">Собственный отдел продаж: расчёт штата и решение</h1>
-            <p class="verdict">Переходить на собственный отдел из 12 менеджеров: 7 человек в смене в обычные дни, в дни запуска — все 12 своих и 5 менеджеров подрядчика (17 в смене). Аутсорсинг сохранить как временное усиление, включая максимальный пик 690 контактов.</p>
+            <p class="kicker"><span class="section-num">01</span> Решение</p>
+            <h1 id="summary-title">Свой отдел продаж вместо аутсорса</h1>
+            <p class="verdict">Переходить стоит. Своей команде из 12 менеджеров хватит семи человек в смене, чтобы закрывать обычный поток. В дни запуска к ним подключаются ещё пятеро из подрядчика, а на пиковый день с 690 контактами понадобится временный резерв — около шести человек.</p>
           </div>
           <dl class="memo-meta">
-            <div><dt>Кому</dt><dd>коммерческому директору NovaSkill</dd></div>
+            <div><dt>Объект</dt><dd>отдел продаж NovaSkill, онлайн-программы</dd></div>
             <div><dt>Период</dt><dd>июнь–август 2026</dd></div>
-            <div><dt>Источники</dt><dd>условные CRM, телефония, платформа курса</dd></div>
-            <div><dt>Подготовлено</dt><dd>декабрь 2026</dd></div>
+            <div><dt>Данные</dt><dd>условные CRM, телефония и платформа курса</dd></div>
+            <div><dt>Фокус</dt><dd>скорость касания, воронка, штат</dd></div>
           </dl>
         </div>
 
@@ -79,7 +96,7 @@
       </div>
     </section>
 
-    <section id="flow" class="section" aria-labelledby="flow-title">
+    <section id="flow" class="section" aria-labelledby="flow-title" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -110,7 +127,7 @@
       </div>
     </section>
 
-    <section id="funnel" class="section" aria-labelledby="funnel-title">
+    <section id="funnel" class="section" aria-labelledby="funnel-title" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -155,7 +172,7 @@
       </div>
     </section>
 
-    <section id="capacity" class="section" aria-labelledby="capacity-title">
+    <section id="capacity" class="section" aria-labelledby="capacity-title" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -273,7 +290,7 @@
       </div>
     </section>
 
-    <section id="speed" class="section" aria-labelledby="speed-title">
+    <section id="speed" class="section" aria-labelledby="speed-title" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -306,19 +323,18 @@
       </div>
     </section>
 
-    <section id="recommendation" class="section section--recommendation" aria-labelledby="rec-title">
+    <section id="recommendation" class="section section--recommendation" aria-labelledby="rec-title" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <div>
             <p class="section-kicker"><span class="section-num">06</span> Рекомендация</p>
             <h2 id="rec-title">Рекомендация</h2>
           </div>
-          <p class="section-lead">Перейти на собственный отдел из 12 менеджеров, усиливать его подрядчиком в дни запуска и проверить модель на пилоте 4–6 недель.</p>
+          <p class="section-lead">Перейти на свой отдел из 12 менеджеров, в дни запуска усиливать его подрядчиком и проверить результат на пилоте 4–6 недель.</p>
         </div>
 
         <div class="rec-actions">
           <button type="button" class="btn-primary" id="recommendation-toggle" aria-expanded="false" aria-controls="recommendation-panel">Показать рекомендацию</button>
-          <p class="rec-hint">План перехода, KPI пилота и формулировка вывода для отчёта.</p>
         </div>
 
         <div id="recommendation-panel" class="rec-panel" hidden>
@@ -341,13 +357,12 @@
                   <div><dt>Ответы за 15 минут</dt><dd>не менее 80%</dd></div>
                   <div><dt>Конверсия в оплату</dt><dd>не ниже текущей воронки</dd></div>
                 </dl>
-                <p class="rec-caveat">Финансовая модель не строилась: в данных задания нет стоимости смен и подрядчика. Вывод основан на операционных показателях.</p>
               </aside>
             </div>
 
             <div class="rec-summary">
-              <h3 class="subhead">Краткий вывод для Google Таблицы</h3>
-              <p>Переходить на собственный отдел продаж из 12 менеджеров: 7 человек в смене в обычные дни, в дни запуска — 12 своих и 5 менеджеров подрядчика (17 в смене). Смены строить с захватом вечернего окна 18:30–22:30, на которое приходится 64% контактов, а аутсорсинг сохранить как временное усиление; максимальный пик 690 контактов требует временного пула около 6 человек сверх текущего подрядчика. Запустить пилот на 4–6 недель с KPI: медиана первого касания не более 15 минут, доля ответов за 15 минут не менее 80%, конверсия в оплату не ниже текущей. Финансовая модель не строилась, вывод основан на операционных данных задания.</p>
+              <h3 class="subhead">Краткий вывод</h3>
+              <p>Переходить на собственный отдел продаж стоит. Своих 12 менеджеров достаточно для обычной недели: семь человек в смене закрывают поток, а в дни запуска к ним добавляются пятеро из подрядчика — всего 17 в смене. Смены нужно строить с захватом вечернего окна 18:30–22:30, куда приходит 64% контактов, под пик 690 контактов держать временный резерв около шести человек, а на пилоте 4–6 недель следить за медианой первого касания (не более 15 минут), долей ответов за 15 минут (не менее 80%) и конверсией в оплату.</p>
             </div>
           </div>
         </div>
@@ -357,8 +372,7 @@
 
   <footer class="footer">
     <div class="wrap footer-grid">
-      <p>Источник данных: условные CRM, телефония и платформа курса NovaSkill, июнь–август 2026. Отдел продаж работает 7 дней в неделю.</p>
-      <p>Все цифры вымышлены для тестового задания LENIVINS.AI. Финансовая модель не строилась.</p>
+      <p>Источник данных: условные CRM, телефония и платформа курса NovaSkill, июнь–август 2026. Отдел продаж работает 7 дней в неделю. Финансовая модель не строилась: вывод основан на операционных показателях.</p>
     </div>
   </footer>
 </body>

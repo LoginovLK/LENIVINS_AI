@@ -1,11 +1,10 @@
 FROM nginx:1.29.3-alpine
 
-RUN apk add --no-cache logrotate \
-    && rm -f /etc/nginx/conf.d/default.conf
+RUN rm -f /etc/nginx/conf.d/default.conf
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY logrotate.conf /etc/logrotate.d/nginx
-RUN chmod 644 /etc/logrotate.d/nginx
+COPY rotate-logs.sh /usr/local/bin/rotate-logs.sh
+RUN chmod 755 /usr/local/bin/rotate-logs.sh
 COPY docker-entrypoint.d/40-logrotate.sh /docker-entrypoint.d/40-logrotate.sh
 RUN chmod 755 /docker-entrypoint.d/40-logrotate.sh
 

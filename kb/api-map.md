@@ -15,7 +15,7 @@
 Правила:
 
 - только `GET`/`HEAD`; остальные методы → `405`;
-- статика отдаётся с `Cache-Control: no-cache` (ETag/повторная валидация), в HTML подключён cache-busting `?v=20261224`; журналы nginx ротируются `logrotate` (10 МБ × 5, gzip);
+- статика отдаётся с `Cache-Control: no-cache` (ETag/повторная валидация), в HTML подключён cache-busting `?v=...`; журналы nginx ротируются скриптом `rotate-logs.sh` (10 МБ × 5, gzip, cron ежечасно);
 - заголовки безопасности: `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`;
 - внешние запросы из браузера отсутствуют: все данные NovaSkill встроены в клиентский модуль, шрифты локальные.
 
