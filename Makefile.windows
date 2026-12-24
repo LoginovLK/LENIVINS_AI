@@ -1,0 +1,87 @@
+SHELL := C:/Windows/System32/cmd.exe
+.SHELLFLAGS := /C
+COMPOSE ?= docker compose
+PYTHON ?= python
+COMPOSE_WEB := $(COMPOSE) -f docker-compose.yml
+COMPOSE_TG := $(COMPOSE) -f docker-compose.tg.yml
+WEB_PORT ?= 8080
+
+.DEFAULT_GOAL := help
+
+.PHONY: help init up down restart rebuild logs ps check test shell clean \
+        up-tg down-tg restart-tg rebuild-tg logs-tg ps-tg check-tg test-tg shell-tg clean-tg clean-all
+
+help: ## показать список команд
+	@cmd /c echo.
+	@echo LENIVINS.AI - команды make:
+	@echo   help init up down restart rebuild logs ps check test shell clean
+	@echo   up-tg down-tg restart-tg rebuild-tg logs-tg ps-tg check-tg test-tg shell-tg clean-tg clean-all
+	@cmd /c echo.
+
+init: ## создать каталоги, логи и локальный bot/.env
+	$(PYTHON) scripts\init.py
+
+up: init ## собрать и запустить веб-лендинг
+	set "WEB_PORT=$(WEB_PORT)" && $(COMPOSE_WEB) up -d --build
+
+down: ## остановить и удалить контейнер веб-лендинга
+	$(COMPOSE_WEB) down --remove-orphans
+
+restart: init down ## перезапустить веб-лендинг
+	set "WEB_PORT=$(WEB_PORT)" && $(COMPOSE_WEB) up -d --build
+
+rebuild: init ## пересобрать образ веб-лендинга и пересоздать контейнер
+	set "WEB_PORT=$(WEB_PORT)" && $(COMPOSE_WEB) build --pull && set "WEB_PORT=$(WEB_PORT)" && $(COMPOSE_WEB) up -d --force-recreate
+
+logs: ## журналы nginx в режиме tail (файлы переживают рестарты)
+	C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command "Get-Content -Path 'logs\web\access.log','logs\web\error.log' -Wait -Tail 200"
+
+ps: ## состояние контейнеров веб-лендинга
+	$(COMPOSE_WEB) ps
+
+check: ## проверить healthz веб-лендинга
+	$(COMPOSE_WEB) exec -T web wget -q -O - http://127.0.0.1/healthz
+
+test: ## запустить тесты модели лендинга в Docker
+	$(COMPOSE_WEB) --profile test build web-test && $(COMPOSE_WEB) --profile test run --rm web-test
+
+shell: ## открыть shell в контейнере веб-лендинга
+	$(COMPOSE_WEB) exec web sh
+
+clean: ## удалить контейнер и локальный образ веб-лендинга
+	$(COMPOSE_WEB) down --rmi local --remove-orphans
+
+secret-tg:
+	@if not exist bot\secrets\service-account.json (echo ERROR: bot/secrets/service-account.json is missing; see kb/ops/google-service-account.md & exit /B 1)
+
+up-tg: init secret-tg ## собрать и запустить Telegram-бота
+	$(COMPOSE_TG) up -d --build
+
+down-tg: ## остановить и удалить контейнер Telegram-бота
+	$(COMPOSE_TG) down --remove-orphans
+
+restart-tg: init secret-tg down-tg ## перезапустить Telegram-бота
+	$(COMPOSE_TG) up -d --build
+
+rebuild-tg: init secret-tg ## пересобрать образ Telegram-бота и пересоздать контейнер
+	$(COMPOSE_TG) build --pull && $(COMPOSE_TG) up -d --force-recreate
+
+logs-tg: ## журнал Telegram-бота в режиме tail (файл переживает рестарты)
+	C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command "Get-Content -Path 'logs\tg\bot.log' -Wait -Tail 200"
+
+ps-tg: ## состояние контейнера Telegram-бота
+	$(COMPOSE_TG) ps
+
+check-tg: ## проверить heartbeat Telegram-бота
+	$(COMPOSE_TG) exec -T tg python -m app.healthcheck
+
+test-tg: ## запустить тесты Telegram-бота в Docker
+	$(COMPOSE_TG) --profile test build tg-test && $(COMPOSE_TG) --profile test run --rm tg-test
+
+shell-tg: ## открыть shell в контейнере Telegram-бота
+	$(COMPOSE_TG) exec tg sh
+
+clean-tg: ## удалить контейнер и локальный образ Telegram-бота
+	$(COMPOSE_TG) down --rmi local --remove-orphans
+
+clean-all: clean clean-tg ## удалить оба сервиса и их локальные образы

@@ -1,0 +1,34 @@
+name: lenivins-web
+
+services:
+  web:
+    build:
+      context: ./landing
+      dockerfile: Dockerfile
+    image: lenivins-web:local
+    container_name: lenivins-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - ./logs/web:/var/log/nginx
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/healthz | grep -q ok"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  web-test:
+    profiles: ["test"]
+    image: node:24.13.0-alpine
+    container_name: lenivins-web-test
+    working_dir: /app
+    volumes:
+      - ./landing:/app:ro
+    command: ["node", "--test", "tests/model.test.mjs"]

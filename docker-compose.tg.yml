@@ -1,0 +1,47 @@
+name: lenivins-tg
+
+services:
+  tg:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+      target: runtime
+    image: lenivins-tg:local
+    container_name: lenivins-tg
+    restart: unless-stopped
+    env_file:
+      - path: ./bot/.env
+        required: true
+    volumes:
+      - ./logs/tg:/var/log/lenivins
+      - ./bot/secrets/service-account.json:/run/secrets/service-account.json:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  tg-test:
+    profiles: ["test"]
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+      target: test
+    image: lenivins-tg-test:local
+    container_name: lenivins-tg-test
+    environment:
+      PYTHONPATH: /app
+    command: ["sh", "-c", "ruff check app tests && pytest -q"]

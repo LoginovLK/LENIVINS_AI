@@ -18,7 +18,9 @@
 
 Фактические реквизиты: сервисный аккаунт `bot-sheets@lenivins-sheets-518623.iam.gserviceaccount.com`, проект `lenivins-sheets-518623`.
 
-## Часть 2. Google Таблица (создаёт владелец аккаунта)
+## Часть 2. Google Таблица (создана 2026-12-24)
+
+Таблица «LENIVINS.AI — тестовое задание» создана в аккаунте `indianlev@gmail.com`: https://docs.google.com/spreadsheets/d/1w1QnMAJv89DVIxC83jY608qL9nifHRcEZyZEJYOQSIQ/edit. Листы «Задание №1» и «Задача 2» настроены; сервисный аккаунт и `levloginovk@gmail.com` имеют право редактора, доступ по ссылке — читатель.
 
 Сервисные аккаунты не имеют квоты хранилища (`storageQuota.limit = 0`) и не могут создавать файлы в Google Drive. Таблицу создаёт владелец аккаунта и выдаёт доступ сервисному аккаунту.
 
